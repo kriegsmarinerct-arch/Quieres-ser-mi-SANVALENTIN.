@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Junior Hiro Valera Guzmán</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #e91e63; /* Rosa fuerte */
+            --secondary-color: #fce4ec; /* Rosa pálido */
+            --heart-color: #ff1744; /* Rojo corazón */
+            --text-color: #4a4a4a;
+            --gold: #ffd700;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(circle, #ffebee 0%, #ffcdd2 100%);
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden; /* Evitar scroll hasta que se abra */
+        }
+
+        /* Contenedor principal */
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1500px;
+        }
+
+        /* === EL SOBRE (ENVELOPE) === */
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            cursor: pointer;
+            transition: transform 0.5s;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Partes del sobre */
+        .envelope::before { /* Solapa Izquierda/Derecha/Abajo fondo */
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            z-index: 2;
+            border-top: 100px solid transparent;
+            border-right: 150px solid #ececec;
+            border-bottom: 100px solid #ececec;
+            border-left: 150px solid #fcfcfc;
+            bottom: 0;
+        }
+        
+        .envelope::after { /* Solapa de abajo principal */
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            z-index: 2;
+            border-top: 100px solid transparent;
+            border-right: 150px solid var(--secondary-color);
+            border-bottom: 100px solid var(--secondary-color);
+            border-left: 150px solid var(--secondary-color);
+            bottom: 0;
+            transform: scale(0.92); /* Un poco más pequeño para efecto borde */
+        }
+
+        /* Solapa superior (la que se abre) */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out 0.2s, z-index 0.2s;
+            border-top: 100px solid #ff80ab; /* Color solapa cerrada */
+            border-right: 150px solid transparent;
+            border-bottom: 100px solid transparent;
+            border-left: 150px solid transparent;
+        }
+
+        /* El Corazón (Sello) */
+        .heart-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: var(--heart-color);
+            z-index: 10;
+            clip-path: polygon(50% 0%, 100% 35%, 82% 100%, 50% 85%, 18% 100%, 0% 35%); /* Forma diamante/corazón estilizado */
+            border-radius: 50%; /* Opcional para redondear */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: pulse 1.5s infinite;
+            cursor: pointer;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .heart-seal::before {
+            content: '🤍';
+            font-size: 24px;
+        }
+
+        /* === LA CARTA (LETTER) === */
+        .letter {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            width: 280px;
+            height: 180px; /* Altura inicial cerrada */
+            background: white;
+            z-index: 1; /* Detrás de las solapas inicialmente */
+            padding: 20px;
+            box-sizing: border-box;
+            transition: all 1s ease-in-out 0.6s; /* Se mueve después de abrir */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid var(--primary-color);
+            opacity: 0;
+        }
+        
+        .letter-content {
+            display: none; /* Oculto hasta que se expanda */
+            text-align: center;
+            color: var(--text-color);
+        }
+
+        /* === ESTADO ABIERTO (Animaciones al hacer click) === */
+        .open .flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+            border-top-color: #ff4081; /* Color interno al abrir */
+        }
+
+        .open .heart-seal {
+            display: none; /* Desaparece el sello al abrir */
+        }
+
+        .open .letter {
+            top: -50px; /* Sube un poco */
+            height: auto;
+            min-height: 500px; /* Se hace larga */
+            width: 90vw; /* Se expande a lo ancho */
+            max-width: 600px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10%); /* Centrado */
+            z-index: 20; /* Se pone por encima de todo */
+            opacity: 1;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-radius: 10px;
+            background: url('https://www.transparenttextures.com/patterns/cream-paper.png'), white;
+        }
+
+        .open .letter-content {
+            display: block;
+            animation: fadeIn 1.5s ease-in-out 1.2s forwards;
+            opacity: 0;
+        }
+
+        .open .envelope-wrapper {
+            cursor: default;
+        }
+        
+        /* Animación del texto */
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .highlight {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .closing {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            margin-top: 20px;
+            color: var(--primary-color);
+        }
+
+        /* === ELEMENTOS DECORATIVOS === */
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 0 15px var(--heart-color); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Fondo de partículas flotantes */
+        .bg-hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 64, 129, 0.3);
+            font-size: 20px;
+            animation: floatUp 10s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+        
+        /* Video Invisible */
+        #player {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Mensaje inicial */
+        .click-instruction {
+            position: absolute;
+            bottom: 50px;
+            color: #d81b60;
+            font-weight: bold;
+            animation: fadeIn 2s infinite alternate;
+        }
+        
+        .title-screen {
+            position: absolute;
+            top: 10%;
+            width: 100%;
+            text-align: center;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: #c2185b;
+            z-index: 0;
+            transition: opacity 0.5s;
+        }
+        
+        .open ~ .title-screen, .open ~ .click-instruction {
+            opacity: 0;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-hearts" id="bg-hearts"></div>
+
+    <div class="container">
+        <div class="title-screen">
+            Para: Junior Hiro Valera Guzmán<br>
+            De: Tu San Valentín
+        </div>
+
+        <div class="envelope-wrapper" id="envelope">
+            <div class="envelope">
+                <div class="flap"></div>
+                <div class="heart-seal" id="seal"></div>
+                
+                <div class="letter">
+                    <div class="letter-content">
+                        <h1>¿Quieres ser mi San Valentín?</h1>
+                        <h2>Junior Hiro Valera Guzmán</h2>
+                        <p>
+                            Feliz aniversario y San Valentín mi pequeño <span class="highlight">Hiro</span>.
+                        </p>
+                        <p>
+                            Gracias por darme todo. Por acercarme más a Dios. Estoy inmensamente orgullosa de ti porque eres un gran hombre trabajador, responsable y sigues el camino de nuestro Señor.
+                        </p>
+                        <p>
+                            Desde que llegaste a mí, la palabra <strong>amor</strong> tomó significado.
+                        </p>
+                        <div class="closing">
+                            Te amo infinitamente ❤️
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="click-instruction">Toca el corazón 🤍</div>
+    </div>
+
+    <div id="player"></div>
+
+    <script>
+        // 1. Configuración de YouTube API
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        var isYouTubeReady = false;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0',
+                width: '0',
+                videoId: 'gwyjDa3eZig', // ID del video extraído de tu link
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'showinfo': 0,
+                    'loop': 1,
+                    'playlist': 'gwyjDa3eZig' // Necesario para loop
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onError': onPlayerError
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            isYouTubeReady = true;
+            // Opcional: bajar volumen inicial
+            event.target.setVolume(100); 
+        }
+
+        // 2. Lógica de Respaldo (Local Audio)
+        // Nota: En Android /storage/emulated... es una ruta absoluta. 
+        // Si no funciona por seguridad del navegador, intenta usar ruta relativa "./music.mp3"
+        const localAudioPath = '/storage/emulated/0/junior/music.mp3'; 
+        let localAudio = new Audio(localAudioPath);
+        
+        // También probamos ruta relativa por si acaso
+        let relativeAudio = new Audio('music.mp3');
+
+        function onPlayerError(event) {
+            console.log("Error en YouTube, intentando audio local...");
+            playLocalAudio();
+        }
+
+        function playLocalAudio() {
+            // Intentar ruta absoluta primero
+            localAudio.play().catch(e => {
+                console.log("Ruta absoluta falló, intentando relativa...");
+                // Intentar ruta relativa si falla
+                relativeAudio.play().catch(err => console.log("No se pudo reproducir audio local"));
+            });
+        }
+
+        // 3. Animaciones y Lógica Principal
+        const envelope = document.getElementById('envelope');
+        const seal = document.getElementById('seal');
+        const bgHearts = document.getElementById('bg-hearts');
+
+        // Crear corazones flotantes de fondo
+        function createHearts() {
+            for(let i=0; i<15; i++) {
+                let heart = document.createElement('div');
+                heart.className = 'bg-heart';
+                heart.innerHTML = '❤';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                bgHearts.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // Evento Click
+        seal.addEventListener('click', function() {
+            // Activar animación CSS
+            envelope.classList.add('open'); // Esto abre la carta
+
+            // Reproducir música
+            if (isYouTubeReady) {
+                try {
+                    player.playVideo();
+                    // Desmutear por si acaso el navegador lo silenció
+                    player.unMute(); 
+                } catch (e) {
+                    playLocalAudio();
+                }
+            } else {
+                playLocalAudio();
+            }
+        });
+    </script>
+</body>
+</html>
